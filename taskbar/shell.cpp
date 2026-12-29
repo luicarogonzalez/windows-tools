@@ -213,6 +213,8 @@ LRESULT Shell::handle(UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == shellHookMessage_)
     {
+        if (wParam == HSHELL_GETMINRECT)
+            return answerButtonArea(*reinterpret_cast<SHELLHOOKINFO*>(lParam));
         windowMessage(wParam, reinterpret_cast<HWND>(lParam));
         return 0;
     }
@@ -422,6 +424,23 @@ void Shell::windowMessage(WPARAM code, HWND window)
         return;
     }
     refresh();
+}
+
+bool Shell::answerButtonArea(SHELLHOOKINFO& question) const
+{
+    // Without an answer Windows animates towards nowhere, and a restored window stays off the screen until something else
+    // redraws it: sometimes for seconds.
+    if (!standalone_ || bars_.empty())
+        return false; // Explorer answers
+    const HMONITOR monitor = MonitorFromWindow(question.hwnd, MONITOR_DEFAULTTOPRIMARY); // if minimized, the one it will go back to
+    const auto found = std::find_if(bars_.begin(), bars_.end(), [&](const auto& bar) { return bar->monitor() == monitor; });
+    const Bar& bar = found == bars_.end() ? *bars_.front() : **found;
+    const App* app = tasks_.appOf(question.hwnd);
+    const RECT area = bar.areaOfApp(app ? static_cast<int>(app - tasks_.apps().data()) : -1);
+    // Undocumented: two 16-bit coordinates in each field, as in the days of 16-bit programs. A plain rectangle is as bad as no answer.
+    question.rc.left = MAKELONG(area.left, area.top);
+    question.rc.top = MAKELONG(area.right, area.bottom);
+    return true;
 }
 
 void CALLBACK Shell::cloakChanged(HWINEVENTHOOK, DWORD, HWND window, LONG object, LONG, DWORD, DWORD)

@@ -40,6 +40,8 @@ public:
     RECT areaOf(const Slot& slot) const;
     /// Where a tray icon can be seen; if it is hidden, where the arrow is. Empty if this bar does not show them.
     RECT areaOfTrayIcon(int icon) const;
+    /// The button of a program, by its place in the list. The whole bar if it does not have one.
+    RECT areaOfApp(int index) const;
     /// The bar's color at that point.
     COLORREF colorAt(int x) const;
 

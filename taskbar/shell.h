@@ -59,6 +59,8 @@ private:
     static void CALLBACK iconArrived(HWND window, UINT message, ULONG_PTR data, LRESULT icon);
     LRESULT handle(UINT message, WPARAM wParam, LPARAM lParam);
     void windowMessage(WPARAM code, HWND window);
+    /// Windows asks where a window's button is, to animate it from there when minimizing or restoring it.
+    bool answerButtonArea(SHELLHOOKINFO& question) const;
 
     void loadTheme();
     void createBars();

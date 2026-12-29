@@ -135,6 +135,14 @@ RECT Bar::areaOfTrayIcon(int icon) const
     return overflow ? areaOf(*overflow) : RECT{};
 }
 
+RECT Bar::areaOfApp(int index) const
+{
+    for (const Slot& slot : slots_)
+        if (slot.part == Part::App && slot.index == index)
+            return areaOf(slot);
+    return area();
+}
+
 COLORREF Bar::colorAt(int x) const
 {
     const uint32_t color = backdrop_[std::clamp(x, 0, width_ - 1)];

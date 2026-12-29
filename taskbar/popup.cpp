@@ -6,7 +6,9 @@
 
 namespace
 {
-constexpr wchar_t PopupClass[] = L"TaskbarPopup";
+// The same name as the thumbnails of the Windows taskbar. Chromium (Chrome, Slack, Discord…) stops drawing its covered windows, and
+// looks for a window with this name to start again: that way they are ready by the time one is chosen, not after.
+constexpr wchar_t PopupClass[] = L"TaskListThumbnailWnd";
 constexpr wchar_t CloseGlyph[] = L"\uE8BB";
 
 // Measurements at 96 DPI.
