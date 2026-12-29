@@ -1,0 +1,38 @@
+{
+  "Date": "2026-12-29",
+  "Windows": "10.0.19045",
+  "RamGB": 32,
+  "HoursSinceStartup": 3.1,
+  "Readings": 35,
+  "OpenFolders": 1,
+  "Tools": [
+    {
+      "Replaces": "Cooler control",
+      "Programs": ["Flowrate"],
+      "InRam": { "Median": 2, "Low": 2, "High": 2 },
+      "Reserved": { "Median": 3.1, "Low": 3.1, "High": 3.1 }
+    },
+    {
+      "Replaces": "Search",
+      "Programs": ["QuickSearch", "QuickSearchEngine"],
+      "InRam": { "Median": 11.7, "Low": 3.8, "High": 34.4 },
+      "Reserved": { "Median": 71.6, "Low": 68.9, "High": 86 }
+    },
+    {
+      "Replaces": "Taskbar, desktop and Start",
+      "Programs": ["Taskbar", "Guardian", "shell32 server"],
+      "InRam": { "Median": 13.5, "Low": 13.4, "High": 13.5 },
+      "Reserved": { "Median": 21.6, "Low": 21.5, "High": 21.6 }
+    },
+    {
+      "Replaces": "Touch keyboard",
+      "Programs": [],
+      "InRam": { "Median": 0, "Low": 0, "High": 0 },
+      "Reserved": { "Median": 0, "Low": 0, "High": 0 }
+    }
+  ],
+  "FolderWindows": {
+    "InRam": { "Median": 8.3, "Low": 8.2, "High": 8.3 },
+    "Reserved": { "Median": 19, "Low": 18.9, "High": 19.1 }
+  }
+}

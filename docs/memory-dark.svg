@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 304" width="860" height="304" role="img" aria-labelledby="title about" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title id="title">Memory before and after each replacement</title>
+<desc id="about">NZXT CAM → Flowrate: 189 to 2.0 MB in RAM, 764 to 3.1 MB reserved. Windows Search → QuickSearch: 0.2 to 12 MB in RAM, 234 to 72 MB reserved. Explorer and Start → Taskbar: 113 to 14 MB in RAM, 191 to 22 MB reserved. Touch keyboard → blocked: 14 to 0 MB in RAM, 54 to 0 MB reserved.</desc>
+<rect width="860" height="304" fill="#0d1117"/>
+<rect x="16" y="19" width="12" height="12" rx="3" fill="#6f6f6f"/><text x="34" y="30" fill="#efefef" font-size="13">Before</text>
+<rect x="96" y="19" width="12" height="12" rx="3" fill="#338ced"/><text x="114" y="30" fill="#efefef" font-size="13">After</text>
+<text x="226" y="72" fill="#9c9c9c" font-size="13">In RAM, MB</text>
+<path stroke="#474747" d="M225.5 86V290"/>
+<text x="412" y="72" fill="#9c9c9c" font-size="13">Reserved, MB</text>
+<path stroke="#474747" d="M411.5 86V290"/>
+<text x="16" y="115" fill="#efefef" font-size="13">NZXT CAM → Flowrate</text>
+<path fill="#6f6f6f" d="M226 96h90.35a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-90.35z"/>
+<text x="326.4" y="107" fill="#9c9c9c" font-size="12">189</text>
+<path fill="#338ced" d="M226 112h0a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-0z"/>
+<text x="233" y="123" fill="#efefef" font-size="12">2.0</text>
+<path fill="#6f6f6f" d="M412 96h377.9a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-377.9z"/>
+<text x="799.9" y="107" fill="#9c9c9c" font-size="12">764</text>
+<path fill="#338ced" d="M412 112h-0.45a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h--0.45z"/>
+<text x="419.6" y="123" fill="#efefef" font-size="12">3.1</text>
+<text x="16" y="165" fill="#efefef" font-size="13">Windows Search → QuickSearch</text>
+<path fill="#6f6f6f" d="M226 146h0.1a0 0 0 0 1 0 0v14a0 0 0 0 1 -0 0h-0.1z"/>
+<text x="232.1" y="157" fill="#9c9c9c" font-size="12">0.2</text>
+<path fill="#338ced" d="M226 162h1.85a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1.85z"/>
+<text x="237.9" y="173" fill="#efefef" font-size="12">12</text>
+<path fill="#6f6f6f" d="M412 146h112.75a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-112.75z"/>
+<text x="534.8" y="157" fill="#9c9c9c" font-size="12">234</text>
+<path fill="#338ced" d="M412 162h31.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-31.8z"/>
+<text x="453.8" y="173" fill="#efefef" font-size="12">72</text>
+<text x="16" y="215" fill="#efefef" font-size="13">Explorer and Start → Taskbar</text>
+<path fill="#6f6f6f" d="M226 196h52.3a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-52.3z"/>
+<text x="288.3" y="207" fill="#9c9c9c" font-size="12">113</text>
+<path fill="#338ced" d="M226 212h2.75a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-2.75z"/>
+<text x="238.8" y="223" fill="#efefef" font-size="12">14</text>
+<path fill="#6f6f6f" d="M412 196h91.6a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-91.6z"/>
+<text x="513.6" y="207" fill="#9c9c9c" font-size="12">191</text>
+<path fill="#338ced" d="M412 212h6.8a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-6.8z"/>
+<text x="428.8" y="223" fill="#efefef" font-size="12">22</text>
+<text x="16" y="265" fill="#efefef" font-size="13">Touch keyboard → blocked</text>
+<path fill="#6f6f6f" d="M226 246h3.15a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-3.15z"/>
+<text x="239.2" y="257" fill="#9c9c9c" font-size="12">14</text>
+<text x="232" y="273" fill="#efefef" font-size="12">0</text>
+<path fill="#6f6f6f" d="M412 246h23a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-23z"/>
+<text x="445" y="257" fill="#9c9c9c" font-size="12">54</text>
+<text x="418" y="273" fill="#efefef" font-size="12">0</text>
+</svg>

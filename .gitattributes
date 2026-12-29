@@ -1,0 +1,4 @@
+* text=auto
+*.ico binary
+*.bin binary
+flowrate/pawnio/LICENSE.txt -text
