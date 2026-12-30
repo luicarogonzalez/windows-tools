@@ -177,7 +177,7 @@ internal sealed class SearchWorker
         {
             _apps.Load();
         }
-        catch (Exception e) when (e is COMException or System.Reflection.TargetInvocationException)
+        catch (Exception e) when (e is COMException or System.Reflection.TargetInvocationException or IOException or UnauthorizedAccessException)
         {
             // Without the application list, files can still be searched.
         }

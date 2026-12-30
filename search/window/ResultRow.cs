@@ -8,7 +8,7 @@ internal sealed class ResultRow
     /// <summary>The folder that contains it; empty if it is an application.</summary>
     public required string Folder { get; init; }
 
-    /// <summary>What gets opened: a path, or shell:AppsFolder\… if it is an application.</summary>
+    /// <summary>What gets opened: a path or, for almost every application, shell:AppsFolder\…</summary>
     public required string Target { get; init; }
     public required int Icon { get; init; }
     public required ResultKind Kind { get; init; }

@@ -11,6 +11,7 @@ internal sealed class AppCatalog
 
     /// <param name="SearchName">The name without accents, for when the search has none either.</param>
     /// <param name="PackageName">A Store app's original name, almost always in English; empty for the rest.</param>
+    /// <param name="LaunchName">shell:AppsFolder\… or, if Windows does not list it, the path of its shortcut.</param>
     private readonly record struct App(string Name, string SearchName, string PackageName, string LaunchName);
 
     /// <summary>Brands many packages start with: searching for them must not bring up all of those applications.</summary>
@@ -33,10 +34,16 @@ internal sealed class AppCatalog
         return byName < 0 || byPackage < 0 ? Math.Max(byName, byPackage) : Math.Min(byName, byPackage);
     }
 
-    /// <summary>Must be called from an STA thread.</summary>
+    /// <summary>
+    /// Must be called from an STA thread. Only Explorer keeps the list of Windows up to date, and only while it is
+    /// the desktop. With Taskbar in its place, that list still has what was removed and lacks what was installed
+    /// since then, so it is corrected with the shortcuts in the Start menu.
+    /// </summary>
     public void Load()
     {
         List<App> apps = [];
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> programs = new(StringComparer.OrdinalIgnoreCase); // identifiers and command lines
         object shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", throwOnError: true)!)!;
         object folder = Invoke(shell, "NameSpace", "shell:AppsFolder")!;
         object items = Invoke(folder, "Items")!;
@@ -45,15 +52,74 @@ internal sealed class AppCatalog
         {
             if (Invoke(items, "Item", i) is not { } item)
                 continue;
-            string name = (string)Get(item, "Name")!;
+            string name = WithoutExtension((string)Get(item, "Name")!);
             string id = (string)Get(item, "Path")!;
-            apps.Add(new App(name, Accents.Remove(name), PackageName(id), LaunchPrefix + id));
+            bool isStoreApp = id.Contains('!');
+            string program = isStoreApp ? "" : Property(item, "System.Link.TargetParsingPath");
+            if (!IsGone(program))
+            {
+                apps.Add(new App(name, Accents.Remove(name), PackageName(id), LaunchPrefix + id));
+                names.Add(name);
+                programs.Add(id);
+                if (program.Length > 0)
+                    programs.Add(CommandLine(item, program));
+            }
             Marshal.FinalReleaseComObject(item);
         }
+        AddMissing(shell, apps, names, programs);
         foreach (object com in new[] { items, folder, shell })
             Marshal.FinalReleaseComObject(com);
         _apps = apps;
     }
+
+    /// <summary>Adds the shortcuts in the Start menu that the list of Windows does not have.</summary>
+    private static void AddMissing(object shell, List<App> apps, HashSet<string> names, HashSet<string> programs)
+    {
+        EnumerationOptions everything = new() { RecurseSubdirectories = true };
+        foreach (var root in new[] { Environment.SpecialFolder.StartMenu, Environment.SpecialFolder.CommonStartMenu })
+        {
+            foreach (string path in Directory.EnumerateFiles(Environment.GetFolderPath(root), "*", everything))
+            {
+                bool isAddress = path.EndsWith(".url", StringComparison.OrdinalIgnoreCase); // such as Steam games
+                if (!isAddress && !path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (names.Contains(name) || (!isAddress && !IsNewProgram(shell, path, programs)))
+                    continue;
+                names.Add(name);
+                apps.Add(new App(name, Accents.Remove(name), "", path));
+            }
+        }
+    }
+
+    /// <summary>The name is not enough: Windows shows some of its own shortcuts with a translated one.</summary>
+    private static bool IsNewProgram(object shell, string shortcut, HashSet<string> programs)
+    {
+        if (Invoke(shell, "NameSpace", Path.GetDirectoryName(shortcut)!) is not { } folder)
+            return false;
+        object? item = Invoke(folder, "ParseName", Path.GetFileName(shortcut));
+        bool isNew = false;
+        if (item is not null)
+        {
+            string program = Property(item, "System.Link.TargetParsingPath");
+            isNew = Path.IsPathFullyQualified(program)
+                && !programs.Contains(Property(item, "System.AppUserModel.ID"))
+                && programs.Add(CommandLine(item, program));
+            Marshal.FinalReleaseComObject(item);
+        }
+        Marshal.FinalReleaseComObject(folder);
+        return isNew;
+    }
+
+    private static string CommandLine(object item, string program) => $"{program}\n{Property(item, "System.Link.Arguments")}";
+
+    /// <summary>Only on drives with a letter: asking about a network folder that is not there can take long.</summary>
+    private static bool IsGone(string program) =>
+        program.Length > 2 && program[1] == ':' && Path.IsPathFullyQualified(program) && !Path.Exists(program);
+
+    /// <summary>With file extensions visible, Windows also shows them in the names of web addresses.</summary>
+    private static string WithoutExtension(string name) =>
+        name.EndsWith(".url", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
 
     /// <summary>Gets "Sticky Notes" out of "Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe!App".</summary>
     private static string PackageName(string id)
@@ -85,6 +151,8 @@ internal sealed class AppCatalog
 
     private static object? Invoke(object target, string method, params object[] arguments) =>
         target.GetType().InvokeMember(method, BindingFlags.InvokeMethod, null, target, arguments);
+
+    private static string Property(object item, string name) => Invoke(item, "ExtendedProperty", name) as string ?? "";
 
     private static object? Get(object target, string property) =>
         target.GetType().InvokeMember(property, BindingFlags.GetProperty, null, target, null);

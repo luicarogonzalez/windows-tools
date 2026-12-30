@@ -323,7 +323,7 @@ internal sealed class MainForm : Form
             return;
         if (OwnTaskbar.Open(row.Target))
             HideWindow();
-        else if (row.Kind == ResultKind.App)
+        else if (row.Target.StartsWith(AppCatalog.LaunchPrefix, StringComparison.Ordinal))
             Launch("explorer.exe", row.Target);
         else
             Launch(row.Target);

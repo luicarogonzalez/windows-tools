@@ -29,11 +29,12 @@ internal sealed class JumpLists(ShellIcons icons)
     /// <summary>Must be called from an STA thread.</summary>
     public List<JumpGroup> Read(string launchName)
     {
-        string appId = launchName[AppCatalog.LaunchPrefix.Length..];
         List<JumpGroup> groups = [], tasks = [];
         try
         {
             string program = ProgramOf(launchName);
+            // For one that came from its shortcut, the program's path: it is what Windows uses if there is no identifier.
+            string appId = launchName.StartsWith(AppCatalog.LaunchPrefix, StringComparison.Ordinal) ? launchName[AppCatalog.LaunchPrefix.Length..] : program;
             if (!ReadCustom(appId, program, groups, tasks))
                 AddDocuments(appId, program, frequent: false, groups);
         }
