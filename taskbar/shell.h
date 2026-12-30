@@ -56,6 +56,7 @@ public:
 private:
     static LRESULT CALLBACK controlProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     static void CALLBACK cloakChanged(HWINEVENTHOOK, DWORD event, HWND window, LONG object, LONG child, DWORD thread, DWORD time);
+    static void CALLBACK foregroundChanged(HWINEVENTHOOK, DWORD event, HWND window, LONG object, LONG child, DWORD thread, DWORD time);
     static void CALLBACK iconArrived(HWND window, UINT message, ULONG_PTR data, LRESULT icon);
     LRESULT handle(UINT message, WPARAM wParam, LPARAM lParam);
     void windowMessage(WPARAM code, HWND window);

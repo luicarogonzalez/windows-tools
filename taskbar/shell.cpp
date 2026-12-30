@@ -51,6 +51,17 @@ bool coversMonitor(HWND window, HMONITOR monitor)
            EqualRect(&shared, &info.rcMonitor);
 }
 
+/// Whether another program is being used over a full-screen window, such as the search that the Windows key opens over a game.
+/// The program's own dialog boxes do not count, nor does what fills the monitor too: the desktop, or the shade for taking a screenshot.
+bool isInUseOver(HWND active, HWND fullscreen, HMONITOR monitor)
+{
+    DWORD activeProcess = 0, fullscreenProcess = 0;
+    GetWindowThreadProcessId(active, &activeProcess);
+    GetWindowThreadProcessId(fullscreen, &fullscreenProcess);
+    return IsWindowVisible(active) && activeProcess != fullscreenProcess && MonitorFromWindow(active, MONITOR_DEFAULTTONULL) == monitor &&
+           !coversMonitor(active, monitor);
+}
+
 void watchNetwork(HWND notified)
 {
     HANDLE registration;
@@ -176,6 +187,8 @@ bool Shell::start(HINSTANCE instance, bool standalone)
     // From here on everything arrives as notifications: nothing is polled.
     RegisterShellHookWindow(control_);
     SetWinEventHook(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED, nullptr, cloakChanged, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+    // The shell messages only promise windows without an owner, and the search has one.
+    SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, foregroundChanged, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
     scheduleClock();
     settle();
     startHelper(L"--backdrop");
@@ -454,6 +467,8 @@ void CALLBACK Shell::cloakChanged(HWINEVENTHOOK, DWORD, HWND window, LONG object
     shell.refresh();
 }
 
+void CALLBACK Shell::foregroundChanged(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD) { shell.settle(); }
+
 void Shell::requestIcon(HWND window)
 {
     // Without waiting for the reply, so a hung program does not hold up the bar.
@@ -678,7 +693,7 @@ void Shell::updateFullscreen()
         {
             if (!tasks_.appOf(window) || IsIconic(window) || MonitorFromWindow(window, MONITOR_DEFAULTTONULL) != bar->monitor())
                 continue;
-            fullscreen = coversMonitor(window, bar->monitor());
+            fullscreen = coversMonitor(window, bar->monitor()) && !isInUseOver(GetForegroundWindow(), window, bar->monitor());
             break; // the frontmost one on that monitor decides
         }
         bar->setFullscreen(fullscreen);
