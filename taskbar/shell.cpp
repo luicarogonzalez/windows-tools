@@ -196,6 +196,7 @@ bool Shell::start(HINSTANCE instance, bool standalone)
     {
         announceDesktop();
         registerShortcuts(control_);
+        watchStartKey(control_);
         volume_.start(control_);
         updateSystemIcons();
         watchNetwork(control_);
@@ -417,7 +418,7 @@ void Shell::windowMessage(WPARAM code, HWND window)
         break;
     }
 
-    case HSHELL_TASKMAN: // the Windows key alone, or Ctrl+Esc
+    case HSHELL_TASKMAN: // the Windows key alone
         if (standalone_)
             openSearch();
         return;

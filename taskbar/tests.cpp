@@ -4,6 +4,7 @@
 #include "month.h"
 #include "tasks.h"
 #include "store.h"
+#include "shortcuts.h"
 #include "watchdog.h"
 
 #include <shlobj.h>
@@ -91,14 +92,15 @@ void storeApps()
 
 void startKey()
 {
-    using enum StartKey::Event;
     StartKey keys;
-    check(keys.next(VK_LWIN, true) == Pressed && keys.next(VK_LWIN, true) == None && keys.next(VK_LWIN, false) == Tapped, "the Windows key on its own");
-    check(keys.next(VK_LWIN, true) == Pressed && keys.next('E', true) == None && keys.next('E', false) == None &&
-              keys.next(VK_LWIN, false) == None, "a combination with the Windows key");
-    check(keys.next('A', true) == None && keys.next('A', false) == None && keys.next(VK_RWIN, true) == Pressed &&
-              keys.next(VK_RWIN, false) == Tapped, "on its own again, after typing");
-    check(keys.next(VK_LWIN, false) == None, "released without having seen it pressed");
+    const auto down = [&](DWORD key, bool wasDown = false) { return keys.next(key, true, wasDown); };
+    const auto up = [&](DWORD key) { return keys.next(key, false, true); };
+    check(!down(VK_LWIN) && !down(VK_LWIN, true) && up(VK_LWIN), "the Windows key on its own");
+    check(!down(VK_LWIN) && !down('E') && !up('E') && !up(VK_LWIN), "a combination with the Windows key");
+    check(!down(VK_LWIN) && !down('E') && !up('E') && !down(VK_LWIN, true) && !up(VK_LWIN), "still a combination if it goes on repeating");
+    check(!down('A') && !up('A') && !down(VK_RWIN) && up(VK_RWIN), "on its own again, after typing");
+    check(!up(VK_LWIN), "released without having seen it pressed");
+    check(!down(VK_LWIN) && !down('L') && !down(VK_LWIN) && up(VK_LWIN), "on its own after locking, which hides the releases");
 }
 
 void images()

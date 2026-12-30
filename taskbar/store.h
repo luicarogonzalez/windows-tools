@@ -6,17 +6,6 @@
 #pragma once
 #include "common.h"
 
-/// Recognizes the Windows key pressed and released on its own, with no other key in between.
-class StartKey
-{
-public:
-    enum class Event { None, Pressed, Tapped };
-    Event next(DWORD key, bool isDown);
-
-private:
-    bool held_ = false, alone_ = false;
-};
-
 /// Whether a Store app opens it: it can be the app itself, a file or a URI such as ms-settings:
 bool opensStoreApp(const std::wstring& target);
 

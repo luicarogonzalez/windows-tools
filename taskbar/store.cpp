@@ -47,33 +47,6 @@ void tellBar()
         PostMessageW(bar, takeRoleMessage(), 0, 0);
 }
 
-/// The Windows key on its own is a command that Windows only gives to whoever has the desktop role. While that is the
-/// host, it is recognized here and passed on to the bar. It only looks for that key, and only while one of these apps is open.
-LRESULT CALLBACK keyboardProc(int code, WPARAM message, LPARAM data)
-{
-    static StartKey startKey;
-    static const UINT shellHook = RegisterWindowMessageW(L"SHELLHOOK");
-    const auto& key = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
-    if (code == HC_ACTION && !(key.flags & LLKHF_INJECTED))
-    {
-        const StartKey::Event event = startKey.next(key.vkCode, message == WM_KEYDOWN || message == WM_SYSKEYDOWN);
-        if (event == StartKey::Event::Pressed)
-        {
-            // A key that does not exist, so that Windows does not count it as pressed alone and the host does not open its Start menu.
-            constexpr WORD Unassigned = 0xE8;
-            INPUT mask[2]{};
-            mask[0].type = mask[1].type = INPUT_KEYBOARD;
-            mask[0].ki.wVk = mask[1].ki.wVk = Unassigned;
-            mask[1].ki.dwFlags = KEYEVENTF_KEYUP;
-            SendInput(ARRAYSIZE(mask), mask, sizeof *mask);
-        }
-        else if (event == StartKey::Event::Tapped)
-            if (const HWND bar = FindWindowW(ControlClass, nullptr))
-                PostMessageW(bar, shellHook, HSHELL_TASKMAN, 0);
-    }
-    return CallNextHookEx(nullptr, code, message, data);
-}
-
 /// Waits until the host can show windows. An app opened before that fails or closes right away.
 void waitForWindowManager(HANDLE host)
 {
@@ -182,14 +155,11 @@ void Keeper::run()
     RegisterShellHookWindow(window_);
     SetTimer(window_, EndTimer, FirstDelay, nullptr);
     SetTimer(window_, TrimTimer, TrimDelay, nullptr);
-    const HHOOK keyboard = ready_ ? SetWindowsHookExW(WH_KEYBOARD_LL, keyboardProc, GetModuleHandleW(nullptr), 0) : nullptr;
 
     while (ready_ && !done_ && MsgWaitForMultipleObjects(1, &host_, FALSE, INFINITE, QS_ALLINPUT) == WAIT_OBJECT_0 + 1)
         for (MSG message; PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE);)
             DispatchMessageW(&message);
     ready_ = false;
-    if (keyboard)
-        UnhookWindowsHookEx(keyboard);
     DestroyWindow(window_);
     closeStoreHost();
     CloseHandle(host_);
@@ -205,25 +175,6 @@ bool activate(const std::wstring& id)
     DWORD process = 0;
     return SUCCEEDED(manager->ActivateApplication(id.c_str(), nullptr, AO_NOERRORUI, &process));
 }
-}
-
-StartKey::Event StartKey::next(DWORD key, bool isDown)
-{
-    if (key != VK_LWIN && key != VK_RWIN)
-    {
-        alone_ = false;
-        return Event::None;
-    }
-    if (isDown)
-    {
-        if (held_) // it repeats while held down
-            return Event::None;
-        held_ = alone_ = true;
-        return Event::Pressed;
-    }
-    const bool tapped = held_ && alone_;
-    held_ = alone_ = false;
-    return tapped ? Event::Tapped : Event::None;
 }
 
 bool opensStoreApp(const std::wstring& target)
