@@ -11,6 +11,8 @@ public:
     /// Opens it, or closes it if it was already open. anchor is the button, in screen coordinates.
     void toggle(const RECT& anchor, int dpi, COLORREF background);
     void hide();
+    /// Hides it if it is on that monitor.
+    void hideOn(HMONITOR monitor);
     bool isVisible() const { return visible_; }
 
 protected:
@@ -32,7 +34,8 @@ protected:
 private:
     static LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
-    HWND window_ = nullptr, previous_ = nullptr;
+    static inline HWND previous_ = nullptr; // who had the focus before the panels; shared, because one can be opened from another
+    HWND window_ = nullptr;
     bool visible_ = false;
     int dpi_ = 96;
     RECT anchor_{};

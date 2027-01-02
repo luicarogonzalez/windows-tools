@@ -1,10 +1,21 @@
 #include "panel.h"
+#include "shell.h"
 
 #include <algorithm>
 
 namespace
 {
 constexpr wchar_t PanelClass[] = L"TaskbarPanel";
+constexpr UINT FocusLostMessage = WM_APP + 1;
+
+/// The program in front of the rest: the one in use before anything was opened from the bar.
+HWND frontProgram()
+{
+    HWND window = GetTopWindow(nullptr);
+    while (window && (!shell.tasks().appOf(window) || !IsWindowVisible(window) || IsIconic(window)))
+        window = GetWindow(window, GW_HWNDNEXT);
+    return window;
+}
 }
 
 bool Panel::create(HINSTANCE instance, const wchar_t* title)
@@ -26,7 +37,9 @@ void Panel::toggle(const RECT& anchor, int dpi, COLORREF background)
     anchor_ = anchor;
     dpi_ = dpi;
     background_ = background;
-    previous_ = GetForegroundWindow();
+    // Coming from another panel, which closes now, the focus goes back to where it was before that one.
+    if (const HWND front = GetForegroundWindow(); windowClass(front) != PanelClass)
+        previous_ = front;
     visible_ = true;
     update();
     if (visible_)
@@ -40,9 +53,15 @@ void Panel::hide()
     visible_ = false;
     const bool wasActive = GetForegroundWindow() == window_;
     ShowWindow(window_, SW_HIDE);
-    if (wasActive)
-        SetForegroundWindow(previous_);
+    if (wasActive) // the search hides itself as soon as it loses the focus: there is no going back to it
+        SetForegroundWindow(IsWindowVisible(previous_) ? previous_ : frontProgram());
     closed();
+}
+
+void Panel::hideOn(HMONITOR monitor)
+{
+    if (visible_ && MonitorFromWindow(window_, MONITOR_DEFAULTTONEAREST) == monitor)
+        hide();
 }
 
 void Panel::update()
@@ -85,7 +104,13 @@ LRESULT CALLBACK Panel::windowProc(HWND window, UINT message, WPARAM wParam, LPA
     switch (message)
     {
     case WM_ACTIVATE:
+        // Not right now: Windows is halfway through giving the focus to another window, and hiding this one would take it away from it.
         if (LOWORD(wParam) == WA_INACTIVE)
+            PostMessageW(window, FocusLostMessage, 0, 0);
+        return 0;
+
+    case FocusLostMessage:
+        if (GetForegroundWindow() != window)
             panel->hide();
         return 0;
 

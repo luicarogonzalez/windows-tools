@@ -698,6 +698,9 @@ void Shell::updateFullscreen()
             break; // the frontmost one on that monitor decides
         }
         bar->setFullscreen(fullscreen);
+        if (fullscreen) // nothing opened from the bar stays over the game without it
+            for (Panel* panel : std::initializer_list<Panel*>{&hiddenIcons_, &volumePanel_, &calendar_})
+                panel->hideOn(bar->monitor());
     }
 }
 
